@@ -1,91 +1,74 @@
-import React, { useState, useEffect } from 'react';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import Experience from './components/Experience';
-import Skills from './components/Skills';
-import Projects from './components/Projects';
-import About from './components/About';
-import Education from './components/Education';
-import Achievements from './components/Achievements';
-import Certifications from './components/Certifications';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Sidebar, { NAV } from './components/Sidebar';
+import CommandPalette from './components/CommandPalette';
+import { About, Experience, Projects, Skills, Achievements, Education, Contact, Footer } from './components/Sections';
+
+function useTheme() {
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch { /* storage blocked */ }
+  }, [isDark]);
+  return [isDark, useCallback(() => setIsDark((d) => !d), [])];
+}
+
+/* Highlights the nav item for whichever section is in the upper part of the viewport. */
+function useActiveSection() {
+  const [active, setActive] = useState(NAV[0].id);
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-30% 0px -60% 0px' },
+    );
+    NAV.forEach(({ id }) => { const el = document.getElementById(id); if (el) obs.observe(el); });
+    return () => obs.disconnect();
+  }, []);
+  return active;
+}
 
 export default function App() {
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    try {
-      const stored = localStorage.getItem('theme');
-      return stored ? stored === 'dark' : true;
-    } catch {
-      return true;
-    }
-  });
+  const [isDark, toggleTheme] = useTheme();
+  const active = useActiveSection();
+  const [palette, setPalette] = useState(false);
+  const spot = useRef(null);
 
   useEffect(() => {
-    try {
-      if (isDarkMode) {
-        document.documentElement.classList.add('dark');
-        document.documentElement.classList.remove('light');
-        localStorage.setItem('theme', 'dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-        document.documentElement.classList.add('light');
-        localStorage.setItem('theme', 'light');
-      }
-    } catch (_) {}
-  }, [isDarkMode]);
-
-  const toggleTheme = () => {
-    setIsDarkMode((prev) => !prev);
-  };
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette((p) => !p); }
+    };
+    const onMove = (e) => {
+      spot.current?.style.setProperty('--x', `${e.clientX}px`);
+      spot.current?.style.setProperty('--y', `${e.clientY}px`);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointermove', onMove); };
+  }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#07080e] text-slate-900 dark:text-slate-100 transition-colors duration-300 font-sans selection:bg-purple-500/30 selection:text-purple-600 dark:selection:text-purple-300">
-      
-      {/* Subtle Developer Matrix / Grid Background */}
-      <div className="fixed inset-0 bg-grid-pattern opacity-40 dark:opacity-60 pointer-events-none z-0" />
-      
-      {/* Ambient Glows */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-purple-600/5 dark:bg-purple-600/10 blur-[160px] rounded-full pointer-events-none z-0" />
-      <div className="fixed top-1/3 right-0 w-[500px] h-[500px] bg-pink-600/5 dark:bg-pink-600/10 blur-[180px] rounded-full pointer-events-none z-0" />
-      <div className="fixed bottom-1/4 left-0 w-[500px] h-[500px] bg-amber-500/5 dark:bg-amber-500/5 blur-[180px] rounded-full pointer-events-none z-0" />
-
-      {/* Main Content Hierarchy aligned with Reference Design */}
-      <div className="relative z-10 flex flex-col min-h-screen">
-        <Navbar isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
-        
-        <main className="flex-grow">
-          {/* Hero Section (Photo + Circuits + "About Me" Base Card) */}
-          <Hero />
-
-          {/* Engineering Success Stories (Experience) */}
-          <Experience />
-
-          {/* My Skills and Development (Skills) */}
-          <Skills />
-
-          {/* My Recent Project (Projects) */}
-          <Projects />
-
-          {/* Deep Engineering Narrative & Pillars */}
-          <About />
-
-          {/* Academic Background */}
-          <Education />
-
-          {/* Honors & Recognitions */}
-          <Achievements />
-
-          {/* Certifications (Conditional) */}
-          <Certifications />
-
-          {/* Contact Section */}
-          <Contact />
-        </main>
-
-        <Footer />
+    <>
+      <div ref={spot} className="spotlight pointer-events-none fixed inset-0 z-0 hidden lg:block" aria-hidden />
+      <a href="#about" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface focus:px-4 focus:py-2 focus:text-ink">
+        Skip to content
+      </a>
+      <div className="relative z-10 mx-auto min-h-screen max-w-screen-xl px-6 md:px-12 lg:px-24">
+        <div className="lg:flex lg:justify-between lg:gap-12">
+          <div className="lg:w-[44%]">
+            <Sidebar active={active} isDark={isDark} toggleTheme={toggleTheme} openPalette={() => setPalette(true)} />
+          </div>
+          <main id="content" className="pt-20 lg:w-[54%] lg:py-20">
+            <About />
+            <Projects />
+            <Experience />
+            <Skills />
+            <Achievements />
+            <Education />
+            <Contact />
+            <Footer />
+          </main>
+        </div>
       </div>
-
-    </div>
+      {palette && <CommandPalette onClose={() => setPalette(false)} toggleTheme={toggleTheme} />}
+    </>
   );
 }

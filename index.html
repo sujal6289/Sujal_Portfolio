@@ -1,46 +1,37 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth dark">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <!-- Primary SEO Meta Tags -->
-    <title>Sujal Anant Supekar | Electronics & Computer Technology Undergraduate | PICT Pune</title>
-    <meta name="title" content="Sujal Anant Supekar | Electronics & Computer Technology Undergraduate | PICT Pune" />
-    <meta name="description" content="Portfolio of Sujal Anant Supekar — Electronics & Computer Technology undergraduate at PICT Pune. Specialized in software development, backend engineering, REST APIs, and algorithmic problem-solving." />
-    <meta name="keywords" content="Sujal Supekar, Sujal Anant Supekar, PICT Pune, Software Engineer, Backend Developer, Node.js, C++, DSA, Competitive Programming" />
-    <meta name="author" content="Sujal Anant Supekar" />
-    
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://sujalsupekar.vercel.app/" />
-    <meta property="og:title" content="Sujal Anant Supekar | Software Engineering & Problem Solving" />
-    <meta property="og:description" content="Electronics and Computer Technology undergraduate at PICT Pune. Explore projects, skills, education, and competitive programming achievements." />
+    <meta name="theme-color" content="#0b1120" />
 
-    <!-- Google Fonts -->
+    <title>Sujal Supekar · Backend Engineer & Competitive Programmer</title>
+    <meta name="description" content="Sujal Supekar — Electronics & Computer Technology undergrad at PICT Pune. Backend systems with Node.js and PostgreSQL, 1000+ DSA problems solved, CodeChef 3★, Codeforces Pupil." />
+    <meta name="author" content="Sujal Anant Supekar" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sujal-portfolio-pi-five.vercel.app/" />
+    <meta property="og:title" content="Sujal Supekar · Backend Engineer & Competitive Programmer" />
+    <meta property="og:description" content="Backend systems, competitive programming, and projects by Sujal Supekar, PICT Pune." />
+    <meta property="og:image" content="https://sujal-portfolio-pi-five.vercel.app/sujal-photo.jpg" />
+    <meta name="twitter:card" content="summary" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <!-- Theme Initialization Script -->
     <script>
-      (function() {
+      (function () {
         try {
-          const stored = localStorage.getItem('theme');
-          const isDark = stored ? stored === 'dark' : true; // Default dark
-          if (isDark) {
-            document.documentElement.classList.add('dark');
-            document.documentElement.classList.remove('light');
-          } else {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.classList.add('light');
-          }
+          var stored = localStorage.getItem('theme');
+          var dark = stored ? stored === 'dark' : true;
+          document.documentElement.classList.toggle('dark', dark);
         } catch (_) {}
       })();
     </script>
   </head>
-  <body class="bg-slate-50 dark:bg-[#07080e] text-slate-900 dark:text-slate-100 antialiased selection:bg-purple-500/30 selection:text-purple-600 dark:selection:text-purple-300 transition-colors duration-300">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

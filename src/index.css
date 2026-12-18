@@ -3,64 +3,66 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --bg: 250 250 249;
+    --surface: 255 255 255;
+    --line: 228 228 231;
+    --ink: 24 24 27;
+    --muted: 92 92 104;
+    --accent: 13 148 136;
+    color-scheme: light;
+  }
+  .dark {
+    --bg: 11 17 32;
+    --surface: 17 25 44;
+    --line: 35 46 72;
+    --ink: 236 240 247;
+    --muted: 148 160 184;
+    --accent: 94 234 212;
+    color-scheme: dark;
+  }
+
   html {
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
   }
-
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
+    @apply bg-bg text-muted font-sans leading-relaxed;
+    transition: background-color 0.3s;
   }
-
-  html.dark body {
-    background-color: #07080e;
-    color: #f8fafc;
+  ::selection {
+    @apply bg-accent/25 text-ink;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg rounded;
+  }
+  section {
+    scroll-margin-top: 6rem;
   }
 }
 
-/* Subtle Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-.dark ::-webkit-scrollbar-track {
-  background: #07080e;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: #1c2032;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #8b5cf6;
+@layer components {
+  .section-label {
+    @apply font-mono text-xs uppercase tracking-[0.2em] text-accent;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full bg-accent/10 px-3 py-1 text-xs font-medium text-accent;
+  }
+  .card {
+    @apply relative rounded-xl border border-transparent p-5 transition-all duration-300 sm:p-6
+      hover:border-line hover:bg-surface/70 hover:shadow-[0_8px_30px_-12px_rgb(0_0_0/0.25)];
+  }
 }
 
-/* Developer Grid Matrix */
-.bg-grid-pattern {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+/* Mouse-follow spotlight (desktop only) */
+.spotlight {
+  background: radial-gradient(600px circle at var(--x, 50%) var(--y, -20%), rgb(var(--accent) / 0.07), transparent 60%);
 }
 
-.dark .bg-grid-pattern {
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-}
-
-/* Glowing Neon utilities */
-.neon-glow-purple {
-  filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.4));
-}
-.neon-glow-pink {
-  filter: drop-shadow(0 0 14px rgba(236, 72, 153, 0.4));
-}
-.neon-glow-amber {
-  filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.35));
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

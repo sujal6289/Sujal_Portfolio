@@ -1,142 +1,218 @@
-import React from 'react';
-import { projectsData } from '../data/portfolioData';
-import { 
-  FolderGit2, 
-  ExternalLink, 
-  Code, 
-  Layers, 
-  Workflow, 
-  CheckCircle2
-} from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, ChevronDown, Leaf, Satellite, Languages, Users } from 'lucide-react';
+import { projectsData, personalInfo } from '../data/portfolioData';
+import { GitHubIcon } from './BrandIcons';
 
-export default function Projects() {
+/* ---------- Covers ---------- */
+
+function ImageCover({ cover }) {
   return (
-    <section id="projects" className="py-16 sm:py-24 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Heading matching reference "My Recent Project" */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-mono uppercase tracking-widest text-purple-600 dark:text-purple-400 bg-purple-500/10 border border-purple-500/20 mb-3 font-semibold">
-            <FolderGit2 className="w-3.5 h-3.5" />
-            <span>Featured Engineering Work</span>
+    <>
+      <img
+        src={cover.src}
+        alt={cover.alt}
+        loading="lazy"
+        className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-[1.04]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+      <div className="absolute bottom-3 left-3 right-3 flex flex-wrap gap-2">
+        {[
+          [Leaf, 'AI Crop Check'],
+          [Satellite, 'Sentinel-2 field map'],
+          [Languages, 'English · मराठी'],
+        ].map(([Icon, t]) => (
+          <span key={t} className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[0.7rem] font-medium text-white ring-1 ring-white/20 backdrop-blur">
+            <Icon size={12} /> {t}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* A small attendance chart: bars per course against a 75% target line. */
+function AttendanceCover() {
+  const courses = [
+    ['DSA', 88], ['OS', 79], ['CN', 72], ['DBMS', 91], ['Lab', 83],
+  ];
+  return (
+    <div className="flex h-full w-full items-end justify-between gap-3 bg-gradient-to-br from-indigo-500/15 via-accent/10 to-transparent px-6 pb-6 pt-10 sm:px-10">
+      <div className="relative flex h-full flex-1 items-end justify-around gap-3">
+        <div className="absolute inset-x-0 border-t-2 border-dashed border-rose-400/70" style={{ bottom: '75%' }} aria-hidden />
+        {courses.map(([c, v], i) => (
+          <div key={c} className="flex h-full w-full max-w-10 flex-col items-center justify-end gap-1.5">
+            <span className="font-mono text-[0.65rem] text-ink/80">{v}%</span>
+            <div
+              className={`w-full origin-bottom rounded-t-md transition-transform duration-500 group-hover/card:scale-y-105 ${v < 75 ? 'bg-rose-400/80' : 'bg-accent/80'}`}
+              style={{ height: `${v * 0.8}%`, transitionDelay: `${i * 40}ms` }}
+            />
+            <span className="font-mono text-[0.6rem] text-muted">{c}</span>
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            My Recent Project
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 max-w-xl mx-auto">
-            Practical systems and software engineering projects solving real-world student workflows.
+        ))}
+      </div>
+      <div className="hidden w-32 shrink-0 space-y-2 self-center sm:block">
+        <div className="rounded-lg border border-line bg-bg/80 p-2.5 shadow-sm">
+          <p className="font-mono text-[0.6rem] uppercase text-muted">Safe to skip</p>
+          <p className="text-xl font-bold text-accent">3 classes</p>
+          <p className="mt-1 flex items-center gap-1.5 font-mono text-[0.6rem] text-rose-400">
+            <span className="w-3 border-t-2 border-dashed border-rose-400" /> 75% target
+          </p>
+        </div>
+        <div className="rounded-lg border border-line bg-bg/80 p-2.5 shadow-sm">
+          <p className="font-mono text-[0.6rem] uppercase text-muted">Best day</p>
+          <p className="text-sm font-semibold text-ink">Wed · 92/100</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Waveform turning into notes. */
+function AudioCover() {
+  const bars = [6, 14, 22, 12, 30, 18, 26, 10, 34, 20, 12, 28, 16, 8, 24, 14, 6];
+  return (
+    <div className="flex h-full w-full items-center justify-center gap-5 bg-gradient-to-br from-fuchsia-500/15 via-accent/10 to-transparent px-6">
+      <div className="flex h-16 items-center gap-1">
+        {bars.map((b, i) => (
+          <span key={i} className="w-1.5 rounded-full bg-fuchsia-400/80 transition-all duration-500 group-hover/card:bg-accent" style={{ height: b * 1.6 }} />
+        ))}
+      </div>
+      <span className="font-mono text-xl text-muted">→</span>
+      <div className="w-28 space-y-1.5 rounded-lg border border-line bg-bg/80 p-3 shadow-sm">
+        <p className="font-mono text-[0.6rem] uppercase text-accent">Summary</p>
+        {[100, 85, 92, 60].map((w, i) => (
+          <span key={i} className="block h-1.5 rounded-full bg-muted/40" style={{ width: `${w}%` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const COVERS = { image: ImageCover, attendance: AttendanceCover, audio: AudioCover };
+
+/* ---------- Card ---------- */
+
+function Bullets({ items }) {
+  return (
+    <ul className="space-y-2 text-sm">
+      {items.map((f) => (
+        <li key={f} className="flex gap-2.5">
+          <span className="mt-[0.55rem] h-1 w-1 shrink-0 rounded-full bg-accent" />
+          {f}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ProjectCard({ p, big }) {
+  const [open, setOpen] = useState(false);
+  const Cover = COVERS[p.cover?.type];
+  const detailsId = `${p.id}-details`;
+
+  return (
+    <article className="group/card overflow-hidden rounded-2xl border border-line bg-surface/50 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_20px_50px_-20px_rgb(var(--accent)/0.35)]">
+      {Cover && (
+        <div className={`relative overflow-hidden border-b border-line ${big ? 'aspect-[16/9]' : 'aspect-[16/7]'}`}>
+          <Cover cover={p.cover} />
+        </div>
+      )}
+
+      <div className="p-5 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-xs uppercase tracking-wide text-accent">{p.category}</p>
+          <p className="inline-flex items-center gap-1.5 text-xs text-muted">
+            <Users size={13} /> {p.role}
           </p>
         </div>
 
-        {/* Project Cards Grid matching reference layout with dual-theme support */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {projectsData.map((project) => (
-            <div
-              key={project.id}
-              className="bg-white dark:bg-[#0f111a]/90 hover:bg-slate-50/60 dark:hover:bg-[#121422]/95 rounded-3xl border border-slate-200/80 dark:border-white/10 hover:border-purple-500/40 transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-xl shadow-slate-200/50 dark:shadow-2xl dark:shadow-black/50 group"
-            >
-              
-              {/* Card Header & Content */}
-              <div className="p-6 sm:p-8 space-y-6">
-                
-                {/* Meta Bar */}
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono px-3 py-1 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-semibold">
-                      {project.category}
-                    </span>
-                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-                      Active Repo
-                    </span>
-                  </div>
+        <h3 className="mt-3 text-2xl font-bold tracking-tight text-ink">{p.title}</h3>
+        <p className="mt-1 font-medium text-ink/80">{p.subtitle}</p>
+        <p className="mt-3 text-sm">{p.description}</p>
 
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono bg-slate-100 hover:bg-purple-50 dark:bg-white/5 dark:hover:bg-purple-500/20 border border-slate-200 dark:border-white/10 hover:border-purple-400/40 text-slate-700 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white transition-all"
-                  >
-                    <Code className="w-3.5 h-3.5" />
-                    <span>View Repository</span>
-                    <ExternalLink className="w-3 h-3 opacity-60" />
-                  </a>
-                </div>
-
-                {/* Title & Tagline */}
-                <div>
-                  <h3 className="font-display text-2xl font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="text-xs font-mono text-purple-600 dark:text-purple-400/90 mt-1 font-medium">
-                    {project.tagline}
-                  </p>
-                </div>
-
-                {/* Description */}
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {project.description}
-                </p>
-
-                {/* System Features Bullet Points */}
-                <div className="space-y-2.5 pt-1">
-                  <h4 className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-semibold">
-                    <Layers className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                    <span>Key Engineering Highlights</span>
-                  </h4>
-                  <ul className="space-y-2">
-                    {project.features.map((feat, fIdx) => (
-                      <li key={fIdx} className="text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2.5 leading-relaxed">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Visual Workflow Steps */}
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0a0b12] border border-slate-200/80 dark:border-white/5 space-y-3">
-                  <div className="flex items-center gap-1.5 text-xs font-mono text-purple-700 dark:text-purple-300 font-semibold">
-                    <Workflow className="w-3.5 h-3.5" />
-                    <span>Pipeline & Execution Workflow</span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {project.workflow.map((w, wIdx) => (
-                      <div key={wIdx} className="p-2.5 rounded-xl bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 text-left shadow-xs">
-                        <div className="text-[10px] font-mono text-purple-600 dark:text-purple-400 font-bold mb-1">
-                          STEP {w.step}
-                        </div>
-                        <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                          {w.title}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">
-                          {w.desc}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
+        {p.highlights && (
+          <dl className={`mt-5 grid gap-2 ${p.highlights.length > 3 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+            {p.highlights.map((h) => (
+              <div key={h.label} className="rounded-lg bg-bg/70 px-3 py-2.5 ring-1 ring-line">
+                <dd className="text-lg font-bold text-ink">{h.value}</dd>
+                <dt className="text-[0.7rem] leading-tight text-muted">{h.label}</dt>
               </div>
+            ))}
+          </dl>
+        )}
 
-              {/* Card Footer: Tech Stack Badges */}
-              <div className="px-6 sm:px-8 py-4 bg-slate-50/80 dark:bg-[#0a0b12]/80 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mr-2 font-medium">Built With:</span>
-                {project.techStack.map((tech, tIdx) => (
-                  <span
-                    key={tIdx}
-                    className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/5 group-hover:border-purple-500/30 transition-colors shadow-xs"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-
-            </div>
+        <ol className="mt-5 grid gap-2 sm:grid-cols-3">
+          {p.workflow.map((w) => (
+            <li key={w.step} className="relative rounded-lg border border-line p-3">
+              <p className="font-mono text-[0.68rem] text-accent">{w.step}</p>
+              <p className="mt-1 text-sm font-semibold text-ink">{w.title}</p>
+              <p className="mt-1 text-xs leading-snug">{w.desc}</p>
+            </li>
           ))}
+        </ol>
+
+        {p.contributions && (
+          <div className="mt-6">
+            <h4 className="mb-2.5 text-sm font-semibold text-ink">What I built</h4>
+            <Bullets items={p.contributions} />
+          </div>
+        )}
+
+        <div id={detailsId} hidden={!open} className="mt-6">
+          <h4 className="mb-2.5 text-sm font-semibold text-ink">{p.contributions ? 'About the product' : 'Key features'}</h4>
+          <Bullets items={p.features} />
         </div>
 
+        <ul className="mt-6 flex flex-wrap gap-2" aria-label="Technologies used">
+          {p.techStack.map((t) => (
+            <li key={t} className="chip">{t}</li>
+          ))}
+        </ul>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+          <a
+            href={p.github}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85"
+          >
+            <GitHubIcon width={16} height={16} /> View code
+          </a>
+          <button
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls={detailsId}
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-accent/10"
+          >
+            {open ? 'Hide details' : p.contributions ? 'Product details' : 'Key features'}
+            <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+          </button>
+        </div>
       </div>
-    </section>
+    </article>
+  );
+}
+
+export default function ProjectList() {
+  const [first, ...rest] = projectsData;
+  return (
+    <>
+      <div className="space-y-8">
+        <ProjectCard p={first} big />
+        {rest.map((p) => (
+          <ProjectCard key={p.id} p={p} />
+        ))}
+      </div>
+      <a
+        href={personalInfo.socials.github}
+        target="_blank"
+        rel="noreferrer"
+        className="group mt-8 inline-flex items-center gap-2 font-semibold text-ink"
+      >
+        <GitHubIcon width={18} height={18} />
+        <span className="border-b border-transparent pb-px transition-colors group-hover:border-accent">All repositories on GitHub</span>
+        <ArrowUpRight size={16} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </a>
+    </>
   );
 }
